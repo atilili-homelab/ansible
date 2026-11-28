@@ -33,7 +33,7 @@ jobs:
       HOME: /runner
       ANSIBLE_LOG_PATH: /tmp/ansible.log
     container:
-      image: forge.macopla.com/homelab/ansible/ansible-ee:latest@sha256:7de756b55b5597ef6333faa60456511cd5012ba959965219728e12533b7a19f3
+      image: forge.macopla.com/homelab/ansible/ansible-ee:latest@sha256:ee545a17e8284e59254f2738488aa811554599aa81d12c9e93cd795c2fa2367b
       credentials:
         username: ci-bot
         password: ${{ secrets.CI_ANSIBLE_PULL_TOKEN }}
