@@ -13,7 +13,7 @@ versions figées par `flake.lock`.
 
 Les collections et le rôle tiers ne sont pas versionnés dans le dépôt. Leurs
 versions sont fixées dans `requirements.yml`, et ils s'installent dans
-`~/.ansible`.
+`.ansible/` du dépôt (ignoré par git, via `home` dans `ansible.cfg`).
 
 ## Commandes
 
