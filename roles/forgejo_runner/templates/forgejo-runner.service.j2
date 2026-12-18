@@ -3,6 +3,8 @@
 Description=Forgejo Runner
 Documentation=https://forgejo.org/docs/latest/admin/actions/
 After=network-online.target
+RequiresMountsFor={{ forgejo_runner_build_directory }}
+ConditionPathIsMountPoint=/nix
 
 [Service]
 ExecStart=/usr/local/bin/forgejo-runner daemon -c {{ forgejo_runner_home }}/runner-config.yml

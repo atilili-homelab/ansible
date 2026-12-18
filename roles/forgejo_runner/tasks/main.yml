@@ -40,13 +40,6 @@
     state: present
     update_cache: true
 
-- name: Runner - Créer l'utilisateur du runner
-  ansible.builtin.user:
-    name: "{{ forgejo_runner_user }}"
-    uid: "{{ forgejo_runner_uid }}"
-    create_home: true
-    state: present
-
 - name: Runner - Garder les services de l'utilisateur actifs sans session ouverte
   ansible.builtin.command: loginctl enable-linger {{ forgejo_runner_user }}
   args:
@@ -63,6 +56,22 @@
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ forgejo_runner_uid }}"
 
+- name: Runner - Vérifier le montage du disque de build
+  ansible.builtin.command: mountpoint -q /nix
+  changed_when: false
+
+- name: Runner - Créer les répertoires de Podman
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ forgejo_runner_user }}"
+    group: "{{ forgejo_runner_user }}"
+    mode: "0700"
+  loop:
+    - "{{ forgejo_runner_home }}/.config/containers"
+    - "{{ forgejo_runner_build_directory }}/containers"
+    - "{{ forgejo_runner_build_directory }}/tmp"
+
 - name: Runner - Déposer le jeton
   ansible.builtin.copy:
     content: "{{ lookup('community.hashi_vault.vault_kv2_get', 'ci/forgejo-runner').secret.token }}"
@@ -77,6 +86,16 @@
   ansible.builtin.template:
     src: runner-config.yml.j2
     dest: "{{ forgejo_runner_home }}/runner-config.yml"
+    owner: "{{ forgejo_runner_user }}"
+    group: "{{ forgejo_runner_user }}"
+    mode: "0644"
+    backup: true
+  notify: Redémarrer le runner
+
+- name: Runner - Configuration stockage builds
+  ansible.builtin.template:
+    src: storage.conf.j2
+    dest: "{{ forgejo_runner_home }}/.config/containers/storage.conf"
     owner: "{{ forgejo_runner_user }}"
     group: "{{ forgejo_runner_user }}"
     mode: "0644"

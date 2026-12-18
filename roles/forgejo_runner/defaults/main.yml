@@ -5,3 +5,4 @@ forgejo_runner_home: "/home/{{ forgejo_runner_user }}"
 # renovate: datasource=forgejo-tags depName=forgejo/runner registryUrl=https://code.forgejo.org extractVersion=^v(?<version>.+)$
 forgejo_runner_version: "13.3.0"
 forgejo_runner_download: "https://code.forgejo.org/forgejo/runner/releases/download"
+forgejo_runner_build_directory: "/nix/runner"

@@ -8,23 +8,24 @@
   roles:
     - podman
 
-- name: Runner - Installation du runner
+- name: Runner - Installation de Nix et du runner
   hosts: ci
-  tags: forgejo_runner
   gather_facts: true
   gather_subset:
     - min
+  pre_tasks:
+    - name: Runner - Créer l'utilisateur du runner
+      ansible.builtin.user:
+        name: "{{ forgejo_runner_user }}"
+        uid: "{{ forgejo_runner_uid }}"
+        create_home: true
+        state: present
+      tags: [nix, forgejo_runner]
   roles:
-    - forgejo_runner
-
-- name: Runner - Installation de Nix
-  hosts: ci
-  tags: nix
-  gather_facts: true
-  gather_subset:
-    - min
-  roles:
-    - nix
+    - role: nix
+      tags: nix
+    - role: forgejo_runner
+      tags: forgejo_runner
 
 - name: Runner - Cache binaire Harmonia
   hosts: ci
