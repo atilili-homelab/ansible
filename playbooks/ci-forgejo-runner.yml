@@ -27,6 +27,34 @@
     - role: forgejo_runner
       tags: forgejo_runner
 
+# Cubic collapses on the WireGuard uplink to the VPS (~3 MB/s);
+# BBR with fq pacing sustains ~55 MB/s for image pushes.
+- name: Runner - Contrôle de congestion BBR
+  hosts: ci
+  tags: bbr
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Runner - Charger tcp_bbr au démarrage
+      ansible.builtin.copy:
+        dest: /etc/modules-load.d/bbr.conf
+        content: "tcp_bbr\n"
+        mode: "0644"
+
+    - name: Runner - Activer fq et BBR
+      ansible.posix.sysctl:
+        name: "{{ item.name }}"
+        value: "{{ item.value }}"
+        sysctl_file: /etc/sysctl.d/90-bbr.conf
+        sysctl_set: true
+        state: present
+        reload: true
+      loop:
+        - { name: net.core.default_qdisc, value: fq }
+        - { name: net.ipv4.tcp_congestion_control, value: bbr }
+      loop_control:
+        label: "{{ item.name }}"
+
 - name: Runner - Cache binaire Harmonia
   hosts: ci
   tags: harmonia
