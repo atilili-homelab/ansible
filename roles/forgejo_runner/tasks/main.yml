@@ -116,6 +116,8 @@
     state: started
     daemon_reload: true
 
+# prune -a vide aussi le cache --mount=type=cache des builds, rangé sous
+# $TMPDIR/buildah-cache-<uid> : TMPDIR doit désigner le répertoire des builds.
 - name: Runner - Nettoyer chaque semaine le stockage Podman du runner
   ansible.builtin.cron:
     name: podman-prune
@@ -123,4 +125,7 @@
     weekday: "0"
     hour: "4"
     minute: "0"
-    job: "XDG_RUNTIME_DIR=/run/user/{{ forgejo_runner_uid }} podman system prune -af"
+    job: >-
+      XDG_RUNTIME_DIR=/run/user/{{ forgejo_runner_uid }}
+      TMPDIR={{ forgejo_runner_build_directory }}/tmp
+      podman system prune -af
