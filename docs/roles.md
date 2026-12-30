@@ -79,7 +79,7 @@ OpenBao et Technitium ne passent pas par `upgrade.yml`.
 
 ## Periphery sans systemd
 
-`yoann-gpu` appartient à un tiers : Ubuntu dans un conteneur, sans systemd, avec
+`deus` appartient à un tiers : Ubuntu dans un conteneur, sans systemd, avec
 Podman sans privilèges. Le rôle `periphery_rootless` y installe tout dans
 `~/.komodo` et ne demande pas `sudo`.
 

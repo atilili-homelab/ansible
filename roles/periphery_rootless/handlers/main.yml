@@ -5,3 +5,15 @@
   changed_when: periphery_rootless_stop.rc == 0
   # pkill renvoie 1 quand aucun processus ne correspond
   failed_when: periphery_rootless_stop.rc > 1
+
+# Periphery met plusieurs secondes à s'arrêter. Le script de démarrage ne lance
+# rien tant que l'ancien processus existe.
+- name: Attendre l'arrêt de Periphery
+  ansible.builtin.command: pgrep -u {{ ansible_facts['user_uid'] }} -x periphery
+  register: periphery_rootless_running
+  until: periphery_rootless_running.rc == 1
+  retries: 15
+  delay: 2
+  changed_when: false
+  failed_when: periphery_rootless_running.rc != 1
+  listen: Arrêter Periphery
