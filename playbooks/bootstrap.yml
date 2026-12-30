@@ -1,6 +1,6 @@
 ---
 - name: Bootstrap - Configuration de base des machines
-  hosts: all:!proxmox_nodes
+  hosts: all:!proxmox_nodes:!external
   tags: common
   gather_facts: true
   gather_subset:

@@ -1,0 +1,6 @@
+---
+periphery_rootless_core_url: https://komodo.macopla.com
+periphery_rootless_connect_as: "{{ inventory_hostname }}"
+periphery_rootless_dir: "{{ ansible_facts['user_dir'] }}/.komodo"
+periphery_rootless_runtime_dir: "/run/user/{{ ansible_facts['user_uid'] }}"
+periphery_rootless_docker_host: "unix://{{ periphery_rootless_runtime_dir }}/podman/podman.sock"

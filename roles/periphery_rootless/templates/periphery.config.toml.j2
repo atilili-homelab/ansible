@@ -1,0 +1,8 @@
+# {{ ansible_managed }}
+root_directory = "{{ periphery_rootless_dir }}"
+core_address = "{{ periphery_rootless_core_url }}"
+connect_as = "{{ periphery_rootless_connect_as }}"
+server_enabled = false
+# Le compte a sudo : un terminal Komodo donnerait root sur la machine d'un tiers.
+disable_terminals = true
+logging.ansi = false

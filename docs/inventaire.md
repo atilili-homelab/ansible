@@ -13,6 +13,10 @@ groupe revient à lui poser un tag.
 
 Le VPS, hors du cluster, est décrit dans `inventory/inventory.ovh.ini`.
 
+Les machines de tiers sont dans `inventory/inventory.external.ini`. Le groupe
+`external` est exclu des plays qui ciblent `all` : elles ne reçoivent ni les
+comptes ni le socle du homelab.
+
 Pour vérifier le résultat :
 
 ```bash

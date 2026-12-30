@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# {{ ansible_managed }}
+# À lancer au démarrage de la machine, avec le compte de Podman.
+set -euo pipefail
+cd {{ periphery_rootless_dir | quote }}
+export XDG_RUNTIME_DIR={{ periphery_rootless_runtime_dir | quote }}
+# Sans DOCKER_HOST, Periphery lit /var/run/docker.sock et Komodo affiche les
+# stacks DOWN : https://github.com/moghtech/komodo/issues/504
+export DOCKER_HOST={{ periphery_rootless_docker_host | quote }}
+
+if pgrep -u "$(id -u)" -x periphery > /dev/null; then
+    exit 0
+fi
+
+setsid ./periphery --config-path periphery.config.toml < /dev/null > periphery.log 2>&1 &
+sleep 2
+if ! kill -0 "$!" 2> /dev/null; then
+    cat periphery.log >&2
+    exit 1
+fi
+echo started

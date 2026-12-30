@@ -1,0 +1,7 @@
+---
+- name: Arrêter Periphery
+  ansible.builtin.command: pkill -u {{ ansible_facts['user_uid'] }} -x periphery
+  register: periphery_rootless_stop
+  changed_when: periphery_rootless_stop.rc == 0
+  # pkill renvoie 1 quand aucun processus ne correspond
+  failed_when: periphery_rootless_stop.rc > 1

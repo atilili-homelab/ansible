@@ -14,6 +14,13 @@
       komodo_logging_pretty: true
   become: true
 
+# Le rôle bpbradley.komodo exige systemd et le groupe docker.
+- name: Installer periphery sans root ni systemd
+  hosts: external
+  become: false
+  roles:
+    - periphery_rootless
+
 # Isolation du namespace de montage pour les hôtes média :
 # la collecte de stats disque de periphery fait un statfs de TOUS les montages
 # (sans spawn_blocking, bug upstream #1392) ; quand un NAS distant flappe, le

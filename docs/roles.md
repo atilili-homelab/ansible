@@ -18,7 +18,7 @@ Les playbooks de `playbooks/` se lancent aussi un par un :
 | `dns-setup.yml`              | Serveurs DNS Technitium, primaire puis secondaires               |
 | `openbao-setup.yml`          | Installation et mise à jour d'OpenBao et de son certificat       |
 | `sync-docker-secrets.yml`    | Secrets d'OpenBao vers Swarm, et en fichiers vers VPS et seedbox |
-| `komodo-periphery-setup.yml` | Agent Komodo Periphery sur les hôtes Docker                      |
+| `komodo-periphery-setup.yml` | Agent Komodo Periphery, hôtes Docker et machines de tiers        |
 | `ci-forgejo-runner.yml`      | Runner Forgejo Actions sur Podman, Nix et cache Harmonia         |
 | `db-backup.yml`              | Sauvegarde quotidienne des bases de données vers PBS             |
 | `forgejo-backup.yml`         | Sauvegarde quotidienne de la forge vers PBS                      |
@@ -42,6 +42,7 @@ Les playbooks de `playbooks/` se lancent aussi un par un :
 | `nix`                             | Nix (paquets Debian) sur disque dédié `/nix`, builds hors tmpfs, GC auto |
 | `harmonia`                        | Cache binaire Nix servant `/nix/store` en HTTP                           |
 | `pbs_client`                      | Dépôt et client Proxmox Backup Server                                    |
+| `periphery_rootless`              | Agent Komodo Periphery sans root ni systemd, pour Podman                 |
 | `alloy`                           | Grafana Alloy en observateur (métriques unix, journal)                   |
 | `forgejo_backup`                  | Sauvegarde de la forge vers PBS                                          |
 | `mailcow_backup`                  | Backup officiel de Mailcow (`backup_and_restore.sh`) vers PBS            |
@@ -75,6 +76,24 @@ OpenBao et Technitium ne passent pas par `upgrade.yml`.
 - **Technitium** : l'installeur prend toujours la dernière version. Une action
   Komodo signale les nouvelles releases ; `technitium_dns_update=true` relance
   l'installeur, sur le primaire (tag `dns_primary`) puis les secondaires.
+
+## Periphery sans systemd
+
+`yoann-gpu` appartient à un tiers : Ubuntu dans un conteneur, sans systemd, avec
+Podman sans privilèges. Le rôle `periphery_rootless` y installe tout dans
+`~/.komodo` et ne demande pas `sudo`.
+
+```bash
+ansible-playbook -i inventory/inventory.external.ini playbooks/komodo-periphery-setup.yml --limit external
+```
+
+- **Première connexion** : le serveur doit déjà être déclaré dans le dépôt
+  `docker`. Comparer la clé affichée par Komodo à celle de
+  `~/.komodo/periphery.log`, puis l'accepter. Aucune clé d'enrôlement n'est
+  nécessaire.
+- **Après un redémarrage** : lancer le socket de Podman, puis
+  `~/.komodo/start-periphery.sh`.
+- **Mise à jour** : relancer le playbook, qui installe la version de Komodo Core.
 
 ## Collection `homelab.base`
 

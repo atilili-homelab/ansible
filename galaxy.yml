@@ -22,6 +22,7 @@ build_ignore:
   - roles/nfs
   - roles/ntp_check
   - roles/openbao
+  - roles/periphery_rootless
   - roles/swarm
   - roles/swarm_secrets
   - roles/technitium_dns

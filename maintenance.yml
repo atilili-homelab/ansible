@@ -4,7 +4,7 @@
   import_playbook: playbooks/upgrade.yml
 
 - name: Check NTP
-  hosts: all:!proxmox_nodes
+  hosts: all:!proxmox_nodes:!external
   tags: ntp_check
   roles:
     - ntp_check

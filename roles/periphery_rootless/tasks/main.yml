@@ -1,0 +1,55 @@
+---
+- name: Periphery - Lire la version de Komodo Core
+  ansible.builtin.uri:
+    url: "{{ periphery_rootless_core_url }}/version"
+    return_content: true
+  register: periphery_rootless_core_version
+  delegate_to: localhost
+  check_mode: false
+
+- name: Periphery - Créer le dossier
+  ansible.builtin.file:
+    path: "{{ periphery_rootless_dir }}"
+    state: directory
+    mode: "0700"
+
+- name: Periphery - Lire la version installée
+  ansible.builtin.command: "{{ periphery_rootless_dir }}/periphery --version"
+  register: periphery_rootless_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Periphery - Télécharger le binaire
+  ansible.builtin.get_url:
+    url: "https://github.com/moghtech/komodo/releases/download/v{{ periphery_rootless_version }}/periphery-{{ ansible_facts['architecture'] }}"
+    dest: "{{ periphery_rootless_dir }}/periphery"
+    mode: "0755"
+    force: true
+  vars:
+    periphery_rootless_version: "{{ periphery_rootless_core_version.content | trim }}"
+  when: periphery_rootless_version not in (periphery_rootless_installed.stdout | default('', true)).split()
+  ignore_errors: "{{ ansible_check_mode }}"
+  notify: Arrêter Periphery
+
+- name: Periphery - Configuration
+  ansible.builtin.template:
+    src: periphery.config.toml.j2
+    dest: "{{ periphery_rootless_dir }}/periphery.config.toml"
+    mode: "0600"
+  notify: Arrêter Periphery
+
+- name: Periphery - Script de démarrage
+  ansible.builtin.template:
+    src: start-periphery.sh.j2
+    dest: "{{ periphery_rootless_dir }}/start-periphery.sh"
+    mode: "0755"
+  notify: Arrêter Periphery
+
+- name: Periphery - Appliquer les changements avant le démarrage
+  ansible.builtin.meta: flush_handlers
+
+- name: Periphery - Démarrer
+  ansible.builtin.command: "{{ periphery_rootless_dir }}/start-periphery.sh"
+  register: periphery_rootless_start
+  changed_when: "'started' in periphery_rootless_start.stdout | default('')"
