@@ -2,9 +2,9 @@
 apprise_url: https://apprise.macopla.com/notify/apprise
 
 # Proxmox Backup Server:
-pbs_server: 10.86.30.110
+# Must be a name in the PBS certificate: an IP address fails TLS validation
+pbs_server: architect.macopla.com
 pbs_datastore: storenas
-pbs_fingerprint: "22:42:e2:51:0a:64:70:bf:30:3b:20:67:08:1a:69:fa:3e:46:1a:e4:5f:34:2d:fa:ed:b0:e3:3c:47:e5:61:6b"
 
 # Groups:
 ssh_groups:

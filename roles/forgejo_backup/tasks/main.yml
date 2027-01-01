@@ -9,7 +9,6 @@
   ansible.builtin.copy:
     content: |
       PBS_REPOSITORY='{{ forgejo_backup_pbs_user }}@{{ pbs_server }}:{{ pbs_datastore }}'
-      PBS_FINGERPRINT='{{ pbs_fingerprint }}'
       PBS_PASSWORD='{{ lookup('community.hashi_vault.vault_kv2_get', 'backup/forgejo-pbs').secret.secret }}'
     dest: "{{ forgejo_backup_env_file }}"
     mode: "0600"

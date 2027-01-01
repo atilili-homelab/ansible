@@ -10,7 +10,6 @@
   ansible.builtin.copy:
     content: |
       PBS_REPOSITORY='{{ mailcow_backup_pbs_user }}@{{ pbs_server }}:{{ pbs_datastore }}'
-      PBS_FINGERPRINT='{{ pbs_fingerprint }}'
       PBS_PASSWORD='{{ lookup('community.hashi_vault.vault_kv2_get', mailcow_backup_vault_path).secret.secret }}'
     dest: "{{ mailcow_backup_env_file }}"
     mode: "0600"
